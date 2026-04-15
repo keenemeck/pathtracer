@@ -284,9 +284,9 @@ public:
 
     // scale back to 0-255
     for (int i = 0; i < image_width * image_height; i++) {
-      color_buffer[i].v[0] = hdr_buffer[i*3+0] * 255.0f;
-      color_buffer[i].v[1] = hdr_buffer[i*3+1] * 255.0f;
-      color_buffer[i].v[2] = hdr_buffer[i*3+2] * 255.0f;
+      color_buffer[i].v[0] = fminf(255.0, round(hdr_buffer[i*3+0] * 255.0f));
+      color_buffer[i].v[1] = fminf(255.0, round(hdr_buffer[i*3+1] * 255.0f));
+      color_buffer[i].v[2] = fminf(255.0, round(hdr_buffer[i*3+2] * 255.0f));
     }
 
 
