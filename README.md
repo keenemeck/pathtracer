@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/keenemeck/raytracing">
-    <img src="images/cornell.png" alt="Logo" width="200" height="200">
+    <img src="images/cornell.png" alt="Logo" width="400" height="400">
   </a>
 
 <h3 align="center">Ray Tracing</h3>
