@@ -2,10 +2,12 @@
 #define rand_h
 
 #include <cstdlib>
+#include <random>
 
 inline float random_float() {
-  // Returns a random real in [0,1).
-  return rand() / (RAND_MAX + 1.0);
+    thread_local std::mt19937 gen(std::random_device{}());
+    thread_local std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+    return dist(gen);
 }
 
 inline float random_float(float min, float max) {

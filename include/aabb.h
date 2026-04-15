@@ -21,7 +21,7 @@ public:
     bbmax = bbmax + 0.00001;
   }
 
-  float ray_intersect(ray &r) {
+  inline float ray_intersect(ray &r) {
     float tx1 = (bbmin.v[0] - r.point.v[0]) * r.rInv.v[0],
           tx2 = (bbmax.v[0] - r.point.v[0]) * r.rInv.v[0];
     float tmin = fminf(tx1, tx2), tmax = fmaxf(tx1, tx2);

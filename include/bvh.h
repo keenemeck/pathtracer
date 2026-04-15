@@ -29,8 +29,7 @@ public:
 
   bvh() {}
   bvh(vector<shape *> &s) {
-
-    clog << "Constructing BVH...\n";
+    clog << "Constructing BVH\n";
     shapes = s;
     N = int(shapes.size());
     bvhNode = new BVHNode[N * 2 - 1];

@@ -20,6 +20,7 @@ public:
     bb.bbmax = {max(max(point0, point1), point2)};
     bb.pad();
     centroid = (bb.bbmin + bb.bbmax) / 2.0;
+    type = QUAD;
   }
 
   bool ray_intersect(ray &r, hit &hit) override {
@@ -48,6 +49,19 @@ public:
     hit.location = r.p(t);
 
     return t >= 0.001;
+  }
+
+  vec3 random_point() override {
+    return p1 + u * random_float() + v * random_float();
+  }
+
+  float area() override {
+    return cross(u, v).length();
+  }
+
+  void flip_normal() {
+    normal = -normal;
+    D = dot(normal, p1);
   }
 
   vec3 p0;

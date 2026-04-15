@@ -1,5 +1,16 @@
-main:
-	g++ -std=c++17 -I./include/ main.cpp -o main
+CXX = g++
+INCLUDES = -I./include/ -I/usr/local/include
+CXXFLAGS = -std=c++17 -O3 -march=native -ffast-math -flto=auto \
+           -funroll-loops -fno-exceptions -fno-rtti -fopenmp
+LDFLAGS = -L/usr/local/lib -lOpenImageDenoise
+
+.PHONY: run clean
+
+main: main.cpp
+	$(CXX) $(CXXFLAGS) $(INCLUDES) main.cpp -o main $(LDFLAGS)
+
+run: main
+	./main > images/image.ppm
 
 clean:
-	rm f main
+	rm -f main

@@ -12,29 +12,48 @@ public:
     bb.bbmax = {center.v[0] + r, center.v[1] + r, center.v[2] + r};
     bb.pad();
     centroid = center;
+    type = SPHERE;
   }
 
   bool ray_intersect(ray &r, hit &hit) override {
     vec3 oc = center - r.point;
-    auto a = r.direction.length() * r.direction.length();
-    auto h = dot(r.direction, oc);
-    auto c = oc.length() * oc.length() - radius * radius;
-    auto discriminant = h * h - a * c;
+    float a = dot(r.direction, r.direction);
+    float h = dot(r.direction, oc);
+    float c = dot(oc, oc) - radius * radius;
+    float discriminant = h * h - a * c;
 
-    if (discriminant < 0) {
-      return false;
-    } else {
-      float t = (h - sqrt(discriminant)) / a;
-      hit.mat = mat;
-      hit.t = t;
-      hit.location = r.p(t);
-      hit.normal = (r.p(t) - center).normal();
-      if (dot(r.direction, hit.normal) > 0) {
-        hit.normal = -hit.normal;
-        hit.front = false;
-      }
-      return t > 0.001;
+    if (discriminant < 0) return false;
+
+    float sqrtd = sqrtf(discriminant);
+    float t = (h - sqrtd) / a;
+    if (t < 0.001f) {
+      t = (h + sqrtd) / a; // try far intersection
+      if (t < 0.001f) return false;
     }
+
+    hit.t = t;
+    hit.mat = mat;
+    hit.location = r.p(t);
+    vec3 outward_normal = (hit.location - center) / radius;
+    hit.front = dot(r.direction, outward_normal) <= 0;
+    hit.normal = hit.front ? outward_normal : -outward_normal;
+
+    return true;
+  }
+
+  vec3 random_point() override {
+    // uniform random point on sphere surface
+    float theta = 2.0f * M_PI * random_float();
+    float phi = acosf(1.0f - 2.0f * random_float());
+    return center + vec3(
+      sinf(phi) * cosf(theta),
+      sinf(phi) * sinf(theta),
+      cosf(phi)
+    ) * radius;
+  }
+
+  float area() override {
+    return 4.0f * M_PI * radius * radius;
   }
 
   vec3 center;

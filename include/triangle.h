@@ -14,6 +14,7 @@ public:
     bb.bbmin = p1;
     bb.bbmax = p2;
     centroid = (a + b + c) / 3.0;
+    type = TRIANGLE;
   }
 
   bool ray_intersect(ray &r, hit &hit) override {
@@ -64,6 +65,17 @@ public:
              // intersection.
       return false;
     }
+  }
+
+  vec3 random_point() override {
+    float u = random_float();
+    float w = random_float();  // renamed from v to w
+    if (u + w > 1.0f) { u = 1.0f - u; w = 1.0f - w; }
+    return v[0] + (v[1] - v[0]) * u + (v[2] - v[0]) * w;
+  }
+
+  float area() override {
+      return cross(v[1] - v[0], v[2] - v[0]).length() * 0.5f;
   }
   vec3 v[3];
 
