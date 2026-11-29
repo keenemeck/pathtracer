@@ -24,8 +24,8 @@ A multithreaded CPU path tracer written in C++. I started this project to explor
 Requires a C++17 compiler with OpenMP support, Make, and Intel Open Image Denoise (OIDN).
 
 ```sh
-git clone https://github.com/keenemeck/raytracing.git
-cd raytracing
+git clone https://github.com/keenemeck/pathtracer.git
+cd pathtracer
 make run
 ```
 
