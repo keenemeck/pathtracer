@@ -4,6 +4,8 @@
 
 #include "shape.h"
 #include "vec3.h"
+#include <cstdlib>
+#include <limits>
 #include <vector>
 
 using namespace std;
@@ -21,24 +23,34 @@ struct Bin {
 
 class bvh {
 public:
-  int N;
   vector<shape *> shapes;
-  int *shapeIdx;
-  BVHNode *bvhNode;
+  vector<int> shapeIdx;
+  vector<BVHNode> bvhNode;
   int rootNodeIdx = 0, nodesUsed = 1;
 
-  bvh() {}
-  bvh(vector<shape *> &s) {
+  bvh() = default;
+  bvh(const vector<shape *> &s) {
+    const auto shapeCount = s.size();
+    if (shapeCount == 0)
+      return;
+
+    // A binary BVH may need 2n - 1 nodes, indexed by int.
+    constexpr auto maxShapeCount = std::numeric_limits<int>::max() / 2 + 1;
+    if (shapeCount > static_cast<size_t>(maxShapeCount)) {
+      cerr << "Too many shapes for BVH node indices\n";
+      std::abort();
+    }
+
     clog << "Constructing BVH\n";
     shapes = s;
-    N = int(shapes.size());
-    bvhNode = new BVHNode[N * 2 - 1];
-    shapeIdx = new int[N];
-    for (int i = 0; i < N; i++) {
+    bvhNode.resize(shapeCount * 2 - 1);
+    shapeIdx.resize(shapeCount);
+    const int count = static_cast<int>(shapeCount);
+    for (int i = 0; i < count; i++) {
       shapeIdx[i] = i;
     }
     BVHNode &root = bvhNode[rootNodeIdx];
-    root.leftFirst = 0, root.shapeCount = N;
+    root.leftFirst = 0, root.shapeCount = count;
     UpdateNodeBounds(rootNodeIdx);
     // subdivide recursively
     Subdivide(rootNodeIdx);
@@ -97,6 +109,8 @@ public:
   }
 
   void IntersectBVH(ray &ray, const int nodeIdx, hit &h) {
+    if (bvhNode.empty())
+      return;
 
     BVHNode *node = &bvhNode[rootNodeIdx], *stack[64];
     int stackPtr = 0;

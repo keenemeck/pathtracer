@@ -41,11 +41,8 @@ public:
 
     hit.t = t;
     hit.mat = mat;
-    hit.normal = normal;
-    if (dot(r.direction, hit.normal) > 0) {
-      hit.normal = -hit.normal;
-      hit.front = false;
-    }
+    hit.front = denom <= 0.0f;
+    hit.normal = hit.front ? normal : -normal;
     hit.location = r.p(t);
 
     return t >= 0.001;

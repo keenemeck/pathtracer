@@ -51,14 +51,9 @@ public:
       hit.t = t;
       hit.location = r.point + r.direction * t;
 
-      // Compute the normal
-      vec3 u_vec = this->v[1] - this->v[0];
-      vec3 v_vec = this->v[2] - this->v[0];
-      hit.normal = cross(u_vec, v_vec).normalize();
-
-      if (dot(r.direction, hit.normal) > 0) {
-        hit.normal = -hit.normal;
-      }
+      const vec3 outward_normal = cross(edge1, edge2).normal();
+      hit.front = dot(r.direction, outward_normal) <= 0.0f;
+      hit.normal = hit.front ? outward_normal : -outward_normal;
 
       return t > 0.0001;
     } else { // This means that there is a line intersection but not a ray

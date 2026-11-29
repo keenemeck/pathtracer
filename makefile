@@ -6,7 +6,7 @@ LDFLAGS = -L/usr/local/lib -lOpenImageDenoise
 
 .PHONY: run clean
 
-main: main.cpp
+main: main.cpp $(wildcard include/*.h)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) main.cpp -o main $(LDFLAGS)
 
 run: main
